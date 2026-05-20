@@ -8,119 +8,108 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
-  String angka = "";
-  double angkaPertama = 0;
-  String operasi = "";
+  final TextEditingController angka1Controller = TextEditingController();
+  final TextEditingController angka2Controller = TextEditingController();
+
   String hasil = "0";
 
-  void tekanAngka(String value) {
-    setState(() {
-      angka += value;
-      hasil = angka;
-    });
-  }
+  void hitung(String operasi) {
+    if (angka1Controller.text.isEmpty || angka2Controller.text.isEmpty) {
+      setState(() {
+        hasil = "Input kosong";
+      });
+      return;
+    }
 
-  void pilihOperasi(String op) {
-    if (angka.isEmpty) return;
+    double a = double.parse(angka1Controller.text);
+    double b = double.parse(angka2Controller.text);
 
-    angkaPertama = double.parse(angka);
-    operasi = op;
-
-    setState(() {
-      angka = "";
-    });
-  }
-
-  void hitungHasil() {
-    if (angka.isEmpty) return;
-
-    double angkaKedua = double.parse(angka);
     double result = 0;
 
     if (operasi == "+") {
-      result = angkaPertama + angkaKedua;
+      result = a + b;
     } else if (operasi == "-") {
-      result = angkaPertama - angkaKedua;
+      result = a - b;
     } else if (operasi == "×") {
-      result = angkaPertama * angkaKedua;
-    } else if (operasi == "÷") {
-      if (angkaKedua == 0) {
+      result = a * b;
+    } else if (operasi == "%") {
+      if (b == 0) {
         setState(() {
-          hasil = "Error";
+          hasil = "Tidak bisa dibagi 0";
         });
         return;
       }
-
-      result = angkaPertama / angkaKedua;
+      result = a / b;
     }
 
     setState(() {
       hasil = result.toString();
-      angka = result.toString();
     });
   }
 
-  void clear() {
+  void clearAll() {
+    angka1Controller.clear();
+    angka2Controller.clear();
+
     setState(() {
-      angka = "";
       hasil = "0";
-      operasi = "";
-      angkaPertama = 0;
     });
   }
 
-  Widget tombolAngka(String text) {
-    return SizedBox(
-      width: 60,
-      height: 60,
-
-      child: ElevatedButton(
-        onPressed: () => tekanAngka(text),
-
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          elevation: 3,
-
-          shape: RoundedRectangleBorder(
+  Widget tombolOperasi(String simbol, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 70,
+          margin: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-        ),
-
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 24,
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
+          child: Center(
+            child: Text(
+              simbol,
+              style: const TextStyle(
+                fontSize: 26,
+                color: Color(0xff0F5CC0),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget tombolOperasi(String text) {
-    return SizedBox(
-      width: 60,
-      height: 60,
-
-      child: ElevatedButton(
-        onPressed: () => pilihOperasi(text),
-
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xff2563EB),
-
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+  Widget inputField(String hint, TextEditingController controller) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
-        ),
-
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 24,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          hintText: hint, // 🔥 ini jadi tulisan di dalam kotak
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.all(12),
         ),
       ),
     );
@@ -129,165 +118,91 @@ class _CalculatorPageState extends State<CalculatorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF4F7FC),
-
+      backgroundColor: const Color(0xffF4F6FB),
       appBar: AppBar(
-        title: const Text("Kalkulator"),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        foregroundColor: const Color(0xff0F5CC0),
+        title: const Text(
+          "Calculator",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
-
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(25),
-
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-
-                  children: [
-                    Text(
-                      operasi,
-                      style: const TextStyle(fontSize: 22, color: Colors.grey),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    Text(
-                      hasil,
-                      style: const TextStyle(
-                        fontSize: 38,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xff1F2937),
-                      ),
-                    ),
-                  ],
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                hasil,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xff0B1736),
                 ),
               ),
+            ),
 
-              const SizedBox(height: 25),
+            const SizedBox(height: 20),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            // 🔥 cuma ini yang berubah (label dihapus)
+            inputField("Enter first number", angka1Controller),
+            inputField("Enter second number", angka2Controller),
 
-                children: [
-                  tombolAngka("7"),
-                  tombolAngka("8"),
-                  tombolAngka("9"),
-                  tombolOperasi("÷"),
-                ],
-              ),
+            const SizedBox(height: 20),
 
-              const SizedBox(height: 15),
+            Row(
+              children: [
+                tombolOperasi("+", () => hitung("+")),
+                tombolOperasi("-", () => hitung("-")),
+              ],
+            ),
+            Row(
+              children: [
+                tombolOperasi("×", () => hitung("×")),
+                tombolOperasi("%", () => hitung("%")),
+              ],
+            ),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            const SizedBox(height: 20),
 
-                children: [
-                  tombolAngka("4"),
-                  tombolAngka("5"),
-                  tombolAngka("6"),
-                  tombolOperasi("×"),
-                ],
-              ),
-
-              const SizedBox(height: 15),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
-                children: [
-                  tombolAngka("1"),
-                  tombolAngka("2"),
-                  tombolAngka("3"),
-                  tombolOperasi("-"),
-                ],
-              ),
-
-              const SizedBox(height: 15),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
-                children: [
-                  tombolAngka("0"),
-
-                  SizedBox(
-                    width: 60,
-                    height: 60,
-
-                    child: ElevatedButton(
-                      onPressed: clear,
-
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                      ),
-
-                      child: const Text(
-                        "C",
-                        style: TextStyle(
-                          fontSize: 22,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+              child: ElevatedButton(
+                onPressed: clearAll,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xff0F5CC0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
-
-                  SizedBox(
-                    width: 60,
-                    height: 60,
-
-                    child: ElevatedButton(
-                      onPressed: hitungHasil,
-
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                      ),
-
-                      child: const Text(
-                        "=",
-                        style: TextStyle(
-                          fontSize: 24,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+                ),
+                child: const Text(
+                  "CLEAR ALL",
+                  style: TextStyle(
+                    fontSize: 16,
+                    letterSpacing: 2,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
-
-                  tombolOperasi("+"),
-                ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
